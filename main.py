@@ -1,3 +1,19 @@
+import tkinter as tk
+
+root = tk.Tk()
+root.title("Banana Studio — Paint Prototype")
+root.geometry("360x120")
+
+info = tk.Label(
+    root,
+    text="Окно открыто. Команды вводятся в консоли:\n1, 2, 3, 4, draw, exit",
+    padx=16,
+    pady=16,
+)
+info.pack()
+
+root.update()
+
 grid = [
     [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
     [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
@@ -6,51 +22,54 @@ grid = [
     [".", ".", ".", ".", ".", ".", ".", ".", ".", "."],
 ]
 
-brush = "dot"  # dot, line, box, eraser
+brush = "dot"  # dot, big_dot, star, eraser
 
 while True:
-    # Вывод сетки
     row = 0
     while row < len(grid):
         print(row, " ".join(grid[row]))
         row = row + 1
 
-    print("Кисть сейчас:", brush)
-    print("Команды: 1-точка, 2-линия вправо, 3-квадрат 2x2, 4-ластик, draw, exit")
-    cmd = input("Введи команду: ")
+    print("Кисть:", brush)
+    print("1 - точка (#), 2 - жирная точка (O), 3 - звёздочка (*), 4 - стереть (.), draw, exit")
+    cmd = input("Команда: ")
 
     if cmd == "exit":
         break
     elif cmd == "1":
         brush = "dot"
     elif cmd == "2":
-        brush = "line"
+        brush = "big_dot"
     elif cmd == "3":
-        brush = "box"
+        brush = "star"
     elif cmd == "4":
         brush = "eraser"
     elif cmd == "draw":
         x = int(input("x (0-9): "))
         y = int(input("y (0-4): "))
 
-        # Выбор кисти через if / elif
-        if brush == "dot":
-            grid[y][x] = "#"
-        elif brush == "line":
-            grid[y][x] = "-"
-            if x + 1 < 10:
-                grid[y][x + 1] = "-"
-            if x + 2 < 10:
-                grid[y][x + 2] = "-"
-        elif brush == "box":
-            grid[y][x] = "@"
-            if x + 1 < 10:
-                grid[y][x + 1] = "@"
-            if y + 1 < 5:
-                grid[y + 1][x] = "@"
-            if x + 1 < 10 and y + 1 < 5:
-                grid[y + 1][x + 1] = "@"
-        elif brush == "eraser":
-            grid[y][x] = "."
+        if 0 <= x < 10 and 0 <= y < 5:
+            # Выбор кисти через if / elif
+            if brush == "dot":
+                grid[y][x] = "#"
+            elif brush == "big_dot":
+                grid[y][x] = "O"
+            elif brush == "star":
+                grid[y][x] = "*"
+            elif brush == "eraser":
+                grid[y][x] = "."
+        else:
+            print("Координаты вне сетки")
     else:
         print("Неизвестная команда")
+
+    try:
+        info.config(text=f"Текущая кисть: {brush}\nКоманда: {cmd}")
+        root.update()
+    except tk.TclError:
+        break
+
+try:
+    root.destroy()
+except tk.TclError:
+    pass
